@@ -1,0 +1,730 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = [
+  {
+    slug: 'lo-sublime-y-el-vacio',
+    title: 'Lo sublime y el vacío',
+    category: 'Filosofía',
+    date: 'Junio 2025',
+    excerpt: '¿Qué permanece cuando el lenguaje fracasa ante lo infinito? Una meditación sobre el silencio, el terror y lo sublime kantiano.',
+    image: null,
+  },
+  {
+    slug: 'rothko-y-lo-indecible',
+    title: 'Rothko y lo indecible',
+    category: 'Arte',
+    date: 'Mayo 2025',
+    excerpt: 'En sus obras tardías, Rothko no pintaba el color — pintaba el umbral entre la presencia y la extinción.',
+    image: null,
+  },
+  {
+    slug: 'el-tiempo-como-materia',
+    title: 'El tiempo como materia',
+    category: 'Ensayo',
+    date: 'Abril 2025',
+    excerpt: 'Una indagación sobre cómo los artistas han empleado la duración misma como la sustancia esencial del trabajo.',
+    image: null,
+  },
+];
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <BaseHead title="Abadía Austral" description={SITE_DESCRIPTION} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+    <style>
+      /* ═══════════════════════════════════════════════
+         ABADÍA AUSTRAL — GLOBAL DARK OVERRIDE
+         These rules use !important and high specificity
+         to defeat any theme styles from Header/Footer/BaseHead
+      ═══════════════════════════════════════════════ */
+
+      html,
+      html body,
+      body {
+        background-color: #0C0909 !important;
+        color: #DDD5C8 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* Kill any light backgrounds anywhere on the page */
+      html *:not(img):not(svg):not(path):not(circle):not(rect) {
+        background-color: transparent;
+      }
+
+      /* Re-establish only the surfaces we control */
+      #abadia-page,
+      #abadia-page * {
+        box-sizing: border-box;
+      }
+
+      /* ── Tokens ──────────────────────────────────── */
+      #abadia-page {
+        --void:       #0C0909;
+        --deep:       #130E0E;
+        --lift:       #1B1212;
+        --border:     rgba(160, 0, 0, 0.20);
+        --border-hi:  rgba(160, 0, 0, 0.40);
+
+        --crimson:    #9B0000;
+        --crimson-hi: #C0392B;
+        --crimson-lo: #5C0000;
+        --crimson-bg: rgba(155, 0, 0, 0.08);
+
+        --parchment:  #DDD5C8;
+        --warm-white: #F0EAE0;
+        --ash:        #9A8A80;
+        --ghost:      #5A4F4F;
+
+        --f-display:  'Cormorant Garamond', 'Times New Roman', serif;
+        --f-body:     'EB Garamond', Georgia, serif;
+        --f-label:    'Cinzel', 'Palatino', serif;
+
+        --max-w: 1160px;
+        --gutter: clamp(3rem, 7vw, 6rem);
+
+        background-color: var(--void) !important;
+        color: var(--parchment) !important;
+        font-family: var(--f-body);
+        font-size: clamp(1rem, 1.7vw, 1.18rem);
+        line-height: 1.78;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── Crimson vertical bookmark ───────────────── */
+      #abadia-page::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: clamp(1.25rem, 3.5vw, 3rem);
+        width: 1px;
+        height: 100vh;
+        background: linear-gradient(to bottom,
+          transparent 0%,
+          var(--crimson) 12%,
+          var(--crimson) 88%,
+          transparent 100%
+        );
+        opacity: 0.55;
+        pointer-events: none;
+        z-index: 9999;
+      }
+
+      /* ══ MASTHEAD ═══════════════════════════════════ */
+      .aa-masthead {
+        border-bottom: 1px solid var(--border);
+        background-color: #0C0909 !important;
+      }
+
+      .aa-masthead-inner {
+        max-width: var(--max-w);
+        margin: 0 auto;
+        padding: 2.2rem var(--gutter);
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 2rem;
+      }
+
+      .aa-site-name {
+        font-family: var(--f-label) !important;
+        font-size: clamp(1rem, 2vw, 1.35rem) !important;
+        font-weight: 500 !important;
+        letter-spacing: 0.28em !important;
+        text-transform: uppercase !important;
+        color: var(--warm-white) !important;
+        text-decoration: none !important;
+      }
+
+      .aa-site-name span {
+        color: var(--crimson-hi) !important;
+      }
+
+      .aa-nav {
+        display: flex;
+        gap: 2.5rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .aa-nav a {
+        font-family: var(--f-label) !important;
+        font-size: 0.58rem !important;
+        letter-spacing: 0.35em !important;
+        text-transform: uppercase !important;
+        color: var(--ash) !important;
+        text-decoration: none !important;
+        transition: color 0.25s;
+      }
+
+      .aa-nav a:hover {
+        color: var(--crimson-hi) !important;
+      }
+
+      /* ══ HERO ═══════════════════════════════════════ */
+      .aa-hero {
+        min-height: 92vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: clamp(4rem, 9vh, 8rem) var(--gutter);
+        max-width: var(--max-w);
+        margin: 0 auto;
+        position: relative;
+      }
+
+      /* large decorative crimson letter behind title */
+      .aa-hero::before {
+        content: 'A';
+        position: absolute;
+        bottom: clamp(3rem, 8vh, 7rem);
+        right: var(--gutter);
+        font-family: var(--f-display);
+        font-style: italic;
+        font-weight: 300;
+        font-size: clamp(18rem, 35vw, 42rem);
+        line-height: 1;
+        color: var(--crimson);
+        opacity: 0.04;
+        pointer-events: none;
+        user-select: none;
+        letter-spacing: -0.05em;
+      }
+
+      .aa-hero-kicker {
+        font-family: var(--f-label) !important;
+        font-size: 0.6rem !important;
+        letter-spacing: 0.42em !important;
+        text-transform: uppercase !important;
+        color: var(--crimson-hi) !important;
+        margin-bottom: 2.5rem;
+      }
+
+      .aa-hero-title {
+        font-family: var(--f-display) !important;
+        font-weight: 300 !important;
+        font-size: clamp(4.5rem, 11vw, 11rem) !important;
+        line-height: 0.92 !important;
+        letter-spacing: -0.02em !important;
+        color: var(--warm-white) !important;
+        margin: 0 0 0 -0.04em;
+        max-width: 13ch;
+      }
+
+      .aa-hero-title em {
+        font-style: italic !important;
+        color: var(--ash) !important;
+      }
+
+      .aa-hero-rule {
+        display: block;
+        width: 5rem;
+        height: 1px;
+        background: var(--crimson);
+        margin: 3rem 0;
+      }
+
+      .aa-hero-desc {
+        font-family: var(--f-body) !important;
+        font-style: italic !important;
+        font-size: clamp(1rem, 1.6vw, 1.2rem) !important;
+        color: var(--ash) !important;
+        max-width: 50ch;
+        line-height: 1.72;
+      }
+
+      .aa-hero-scroll {
+        margin-top: 5rem;
+        font-family: var(--f-label) !important;
+        font-size: 0.55rem !important;
+        letter-spacing: 0.4em !important;
+        text-transform: uppercase !important;
+        color: var(--crimson-lo) !important;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .aa-hero-scroll::after {
+        content: '';
+        display: block;
+        width: 3.5rem;
+        height: 1px;
+        background: var(--crimson-lo);
+      }
+
+      /* ══ SECTION CHROME ══════════════════════════════ */
+      .aa-section {
+        border-top: 1px solid var(--border);
+        padding: clamp(5rem, 9vh, 8rem) 0;
+      }
+
+      .aa-inner {
+        max-width: var(--max-w);
+        margin: 0 auto;
+        padding: 0 var(--gutter);
+      }
+
+      .aa-section-label {
+        font-family: var(--f-label) !important;
+        font-size: 0.57rem !important;
+        letter-spacing: 0.42em !important;
+        text-transform: uppercase !important;
+        color: var(--crimson-hi) !important;
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        margin-bottom: 4rem;
+      }
+
+      .aa-section-label::before {
+        content: '';
+        display: block;
+        width: 2.5rem;
+        height: 1px;
+        background: var(--crimson);
+        flex-shrink: 0;
+      }
+
+      /* ══ POST CARDS ══════════════════════════════════ */
+      .aa-posts {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(5rem, 9vh, 7.5rem);
+      }
+
+      .aa-card {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(2.5rem, 5vw, 5rem);
+        align-items: center;
+      }
+
+      .aa-card:nth-child(even) { direction: rtl; }
+      .aa-card:nth-child(even) > * { direction: ltr; }
+
+      /* Image block */
+      .aa-card-img {
+        aspect-ratio: 4 / 5;
+        position: relative;
+        overflow: hidden;
+        background: var(--deep) !important;
+      }
+
+      .aa-card-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        filter: grayscale(40%) contrast(1.1) brightness(0.8);
+        transition: transform 1s cubic-bezier(0.25,0.46,0.45,0.94), filter 1s ease;
+      }
+
+      .aa-card:hover .aa-card-img img {
+        transform: scale(1.05);
+        filter: grayscale(15%) contrast(1.05) brightness(0.85);
+      }
+
+      /* crimson bottom fade on images */
+      .aa-card-img::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, transparent 45%, rgba(155,0,0,0.3) 100%);
+        pointer-events: none;
+      }
+
+      /* Placeholder when no image */
+      .aa-card-placeholder {
+        width: 100%;
+        height: 100%;
+        background-color: var(--deep) !important;
+        background-image:
+          repeating-linear-gradient(-45deg,
+            transparent, transparent 18px,
+            rgba(155,0,0,0.06) 18px, rgba(155,0,0,0.06) 19px
+          ) !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .aa-card-placeholder span {
+        font-family: var(--f-label) !important;
+        font-size: 0.5rem !important;
+        letter-spacing: 0.5em !important;
+        text-transform: uppercase !important;
+        color: rgba(155,0,0,0.3) !important;
+      }
+
+      /* Text block */
+      .aa-card-body {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+      }
+
+      .aa-card-meta {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .aa-card-cat {
+        font-family: var(--f-label) !important;
+        font-size: 0.57rem !important;
+        letter-spacing: 0.35em !important;
+        text-transform: uppercase !important;
+        color: var(--crimson-hi) !important;
+      }
+
+      .aa-card-date {
+        font-family: var(--f-label) !important;
+        font-size: 0.54rem !important;
+        letter-spacing: 0.22em !important;
+        color: var(--ghost) !important;
+      }
+
+      .aa-card-title {
+        font-family: var(--f-display) !important;
+        font-weight: 400 !important;
+        font-size: clamp(1.9rem, 3.4vw, 2.85rem) !important;
+        line-height: 1.07 !important;
+        letter-spacing: -0.01em !important;
+        color: var(--warm-white) !important;
+        margin: 0;
+      }
+
+      .aa-card-title a {
+        color: var(--warm-white) !important;
+        text-decoration: none !important;
+        background-image: linear-gradient(var(--crimson-hi), var(--crimson-hi));
+        background-size: 0 1px;
+        background-repeat: no-repeat;
+        background-position: 0 100%;
+        transition: background-size 0.5s ease;
+      }
+
+      .aa-card-title a:hover { background-size: 100% 1px !important; }
+
+      .aa-card-excerpt {
+        font-family: var(--f-body) !important;
+        font-style: italic !important;
+        font-size: clamp(0.93rem, 1.45vw, 1.08rem) !important;
+        color: var(--ash) !important;
+        line-height: 1.73 !important;
+        max-width: 44ch;
+      }
+
+      .aa-card-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.9rem;
+        font-family: var(--f-label) !important;
+        font-size: 0.57rem !important;
+        letter-spacing: 0.35em !important;
+        text-transform: uppercase !important;
+        color: var(--crimson-lo) !important;
+        text-decoration: none !important;
+        margin-top: 0.4rem;
+        transition: color 0.28s, gap 0.28s;
+      }
+
+      .aa-card-link::after {
+        content: '→';
+        font-size: 0.78rem;
+        letter-spacing: 0;
+        font-family: Georgia, serif;
+        transition: transform 0.28s;
+      }
+
+      .aa-card-link:hover {
+        color: var(--crimson-hi) !important;
+        gap: 1.3rem;
+      }
+
+      .aa-card-link:hover::after { transform: translateX(4px); }
+
+      /* ══ DIVIDER ═════════════════════════════════════ */
+      .aa-ornament {
+        text-align: center;
+        padding: clamp(2.5rem, 5vh, 4.5rem) 0;
+        color: var(--crimson) !important;
+        opacity: 0.38;
+        font-size: 0.85rem;
+        letter-spacing: 2rem;
+        user-select: none;
+      }
+
+      /* ══ PULL QUOTE ══════════════════════════════════ */
+      .aa-quote-section {
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: clamp(6rem, 12vh, 11rem) 0;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .aa-quote-section::before {
+        content: '\201C';
+        position: absolute;
+        top: 0.5rem;
+        left: calc(var(--gutter) - 1rem);
+        font-family: var(--f-display);
+        font-size: 18rem;
+        line-height: 1;
+        color: var(--crimson);
+        opacity: 0.07;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .aa-quote-section blockquote {
+        font-family: var(--f-display) !important;
+        font-weight: 300 !important;
+        font-style: italic !important;
+        font-size: clamp(1.9rem, 4.2vw, 3.5rem) !important;
+        line-height: 1.33 !important;
+        color: var(--parchment) !important;
+        max-width: 28ch;
+        position: relative;
+      }
+
+      .aa-quote-section cite {
+        display: block;
+        margin-top: 2.5rem;
+        font-family: var(--f-label) !important;
+        font-style: normal !important;
+        font-size: 0.6rem !important;
+        letter-spacing: 0.35em !important;
+        text-transform: uppercase !important;
+        color: var(--crimson-lo) !important;
+      }
+
+      /* ══ ABOUT ═══════════════════════════════════════ */
+      .aa-about {
+        border-top: 1px solid var(--border);
+        padding: clamp(5rem, 9vh, 8rem) 0;
+      }
+
+      .aa-about-grid {
+        max-width: var(--max-w);
+        margin: 0 auto;
+        padding: 0 var(--gutter);
+        display: grid;
+        grid-template-columns: 5fr 8fr;
+        gap: clamp(2.5rem, 5vw, 5rem);
+        align-items: start;
+      }
+
+      .aa-about-heading {
+        font-family: var(--f-display) !important;
+        font-weight: 300 !important;
+        font-size: clamp(2.2rem, 4.5vw, 3.8rem) !important;
+        line-height: 1.04 !important;
+        color: var(--warm-white) !important;
+      }
+
+      .aa-about-heading em {
+        font-style: italic !important;
+        color: var(--crimson-hi) !important;
+      }
+
+      .aa-about-text {
+        font-family: var(--f-body) !important;
+        font-size: clamp(0.98rem, 1.55vw, 1.13rem) !important;
+        color: var(--ash) !important;
+        line-height: 1.83 !important;
+        max-width: 58ch;
+      }
+
+      .aa-about-text p + p { margin-top: 1.3em; }
+
+      /* ══ FOOTER ══════════════════════════════════════ */
+      .aa-footer {
+        border-top: 1px solid var(--border);
+        padding: 3rem var(--gutter);
+        max-width: var(--max-w);
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+      }
+
+      .aa-footer-name {
+        font-family: var(--f-label) !important;
+        font-size: 0.58rem !important;
+        letter-spacing: 0.38em !important;
+        text-transform: uppercase !important;
+        color: var(--ghost) !important;
+      }
+
+      .aa-footer-copy {
+        font-family: var(--f-label) !important;
+        font-size: 0.54rem !important;
+        letter-spacing: 0.2em !important;
+        color: var(--ghost) !important;
+      }
+
+      /* ══ RESPONSIVE ══════════════════════════════════ */
+      @media (max-width: 740px) {
+        #abadia-page::before { display: none; }
+
+        .aa-hero::before { opacity: 0.03; font-size: 60vw; }
+
+        .aa-card,
+        .aa-card:nth-child(even) {
+          grid-template-columns: 1fr;
+          direction: ltr;
+        }
+        .aa-card:nth-child(even) > * { direction: ltr; }
+        .aa-card-img { aspect-ratio: 3 / 2; }
+
+        .aa-about-grid { grid-template-columns: 1fr; gap: 2rem; }
+        .aa-masthead-inner { flex-direction: column; gap: 1.5rem; }
+        .aa-footer { flex-direction: column; text-align: center; }
+        .aa-quote-section::before { font-size: 10rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .aa-card-img img,
+        .aa-card-link,
+        .aa-card-link::after { transition: none !important; }
+      }
+    </style>
+  </head>
+
+  <body style="background-color:#0C0909 !important; color:#DDD5C8 !important;">
+
+    <!-- We render our own masthead instead of relying on <Header /> to be dark -->
+    <div style="background-color:#0C0909 !important; border-bottom: 1px solid rgba(160,0,0,0.20);">
+      <Header />
+    </div>
+
+    <div id="abadia-page">
+
+      <!-- ── Masthead override (shows even if Header is light) ── -->
+      <header class="aa-masthead" style="background-color:#0C0909 !important;">
+        <div class="aa-masthead-inner">
+          <a class="aa-site-name" href="/">Abadía&nbsp;<span>Austral</span></a>
+          <nav aria-label="Navegación principal">
+            <ul class="aa-nav">
+              <li><a href="/blog">Escritos</a></li>
+              <li><a href="/arte">Arte</a></li>
+              <li><a href="/filosofia">Filosofía</a></li>
+              <li><a href="/sobre">Sobre la abadía</a></li>
+            </ul>
+          </nav>
+        </div>
+      </header>
+
+      <main>
+
+        <!-- ══ HERO ══════════════════════════════════ -->
+        <section class="aa-hero">
+          <p class="aa-hero-kicker">Filosofía &amp; Arte Visual — Revista Académica</p>
+          <h1 class="aa-hero-title">
+            Abadía<br />
+            <em>Austral</em>
+          </h1>
+          <span class="aa-hero-rule" aria-hidden="true"></span>
+          <p class="aa-hero-desc">
+            Un journal de ideas en el límite de lo decible. Estética,
+            conciencia y la gramática silenciosa del arte desde el confín austral.
+          </p>
+          <p class="aa-hero-scroll" aria-hidden="true">Desplazar para leer</p>
+        </section>
+
+        <!-- ══ ESCRITOS RECIENTES ═════════════════════ -->
+        <section class="aa-section" aria-labelledby="escritos-label">
+          <div class="aa-inner">
+            <p class="aa-section-label" id="escritos-label">Escritos recientes</p>
+            <div class="aa-posts">
+              {posts.map((post) => (
+                <article class="aa-card">
+                  <div class="aa-card-img">
+                    {post.image
+                      ? <img src={post.image} alt={post.title} loading="lazy" />
+                      : <div class="aa-card-placeholder"><span>Arte</span></div>
+                    }
+                  </div>
+                  <div class="aa-card-body">
+                    <div class="aa-card-meta">
+                      <span class="aa-card-cat">{post.category}</span>
+                      <span class="aa-card-date">{post.date}</span>
+                    </div>
+                    <h2 class="aa-card-title">
+                      <a href={`/blog/${post.slug}`}>{post.title}</a>
+                    </h2>
+                    <p class="aa-card-excerpt">{post.excerpt}</p>
+                    <a class="aa-card-link" href={`/blog/${post.slug}`}>Leer ensayo</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ ORNAMENT ═══════════════════════════════ -->
+        <div class="aa-ornament" aria-hidden="true">· · ·</div>
+
+        <!-- ══ CITA ═══════════════════════════════════ -->
+        <section class="aa-quote-section" aria-label="Epígrafe">
+          <div class="aa-inner">
+            <blockquote>
+              El fin del arte no es representar la apariencia exterior de las
+              cosas, sino su significación interior.
+              <cite>— Aristóteles, Poética</cite>
+            </blockquote>
+          </div>
+        </section>
+
+        <!-- ══ SOBRE LA ABADÍA ════════════════════════ -->
+        <section class="aa-about" aria-labelledby="sobre-label">
+          <div class="aa-about-grid">
+            <div>
+              <h2 class="aa-about-heading" id="sobre-label">
+                Sobre esta<br /><em>abadía</em>
+              </h2>
+            </div>
+            <div class="aa-about-text">
+              <p>
+                Este es un espacio para el pensamiento sostenido — ensayos que se
+                toman su tiempo, que rehúsan la velocidad de la opinión en favor
+                del lento trabajo de la atención. Escribimos sobre pintura,
+                escultura, cine, música y las tradiciones filosóficas que nos
+                ayudan a verlos con mayor profundidad.
+              </p>
+              <p>
+                La belleza no es decorativa. Es, como sugería Simone Weil, uno de
+                los raros instantes en que el mundo consiente en detenerse y
+                dejarse mirar. Ese mirar es el asunto de esta revista.
+              </p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ══ PIE DE PÁGINA ══════════════════════════ -->
+      <footer style="background-color:#0C0909 !important; border-top: 1px solid rgba(160,0,0,0.20);">
+        <div class="aa-footer">
+          <span class="aa-footer-name">Abadía Austral</span>
+          <span class="aa-footer-copy">&copy; {new Date().getFullYear()} — Todos los derechos reservados</span>
+        </div>
+      </footer>
+
+    </div><!-- #abadia-page -->
+
+  </body>
+</html>
